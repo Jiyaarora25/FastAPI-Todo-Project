@@ -14,6 +14,37 @@ def get_todos(current_user: dict = Depends(get_current_user)):
 
     return cursor.fetchall()
 
+@router.get("/todos/search")
+def search_todos(
+    keyword: str,
+    current_user: dict = Depends(get_current_user)
+):
+    cursor.execute(
+        """
+        SELECT * FROM todos
+        WHERE task ILIKE %s
+        """,
+        (f"%{keyword}%",)
+    )
+
+    return cursor.fetchall()
+@router.get("/todos/suggestions")
+def suggest_todos(
+    keyword: str,
+    current_user: dict = Depends(get_current_user)
+):
+    cursor.execute(
+        """
+        SELECT DISTINCT task
+        FROM todos
+        WHERE task ILIKE %s
+        ORDER BY task
+        LIMIT 10
+        """,
+        (f"%{keyword}%",)
+    )
+
+    return cursor.fetchall()
 
 @router.post("/todos")
 def add_todo(
@@ -114,3 +145,4 @@ def delete_todo(
     return {
         "message": "Todo deleted"
     }
+
